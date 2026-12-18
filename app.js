@@ -136,7 +136,7 @@ function renderCountdown(cardEl, airTimestamp) {
 
   if (isNaN(airTimestamp) || airTimestamp === null) {
     countdownEl.className = 'card__countdown card__countdown--tba';
-    countdownEl.textContent = '⏳ Premiere TBA';
+    countdownEl.textContent = 'Premiere date to be announced';
     return;
   }
 
@@ -144,7 +144,7 @@ function renderCountdown(cardEl, airTimestamp) {
 
   if (diff <= 0) {
     countdownEl.className = 'card__countdown card__countdown--completed';
-    countdownEl.textContent = '✔ Episode Aired';
+    countdownEl.textContent = 'Episode aired';
     return;
   }
 
@@ -242,9 +242,11 @@ function buildCard(show) {
   const favBtn = card.querySelector('.card__favorite-btn');
   if (favBtn) {
     const favorites = JSON.parse(localStorage.getItem('countdown-favorites')) || [];
-    if (favorites.includes(safe(show.title))) {
-      favBtn.classList.add('is-favorite');
-    }
+    const saved = favorites.includes(safe(show.title));
+    favBtn.classList.toggle('is-favorite', saved);
+    favBtn.textContent = saved ? 'Saved' : 'Favorite';
+    favBtn.setAttribute('aria-pressed', String(saved));
+    favBtn.setAttribute('aria-label', saved ? 'Remove from favorites' : 'Add to favorites');
     favBtn.addEventListener('click', e => {
       e.stopPropagation();
       let favs = JSON.parse(localStorage.getItem('countdown-favorites')) || [];
@@ -252,10 +254,16 @@ function buildCard(show) {
       if (favs.includes(title)) {
         favs = favs.filter(t => t !== title);
         favBtn.classList.remove('is-favorite');
+        favBtn.textContent = 'Favorite';
+        favBtn.setAttribute('aria-pressed', 'false');
+        favBtn.setAttribute('aria-label', 'Add to favorites');
         if (window.toast) window.toast.info(`Removed "${title}" from favorites`);
       } else {
         favs.push(title);
         favBtn.classList.add('is-favorite');
+        favBtn.textContent = 'Saved';
+        favBtn.setAttribute('aria-pressed', 'true');
+        favBtn.setAttribute('aria-label', 'Remove from favorites');
         if (window.toast) window.toast.success(`Saved "${title}" to favorites!`);
       }
       localStorage.setItem('countdown-favorites', JSON.stringify(favs));
@@ -297,9 +305,9 @@ function buildCard(show) {
   const ratingVal = show.rating ? Number(show.rating) : null;
   if (ratingVal && ratingVal > 0) {
     const formatted = ratingVal > 10 ? (ratingVal / 10).toFixed(1) : ratingVal.toFixed(1);
-    ratingEl.textContent = `⭐ ${formatted}`;
+    ratingEl.textContent = `Rating ${formatted}`;
   } else if (show.network) {
-    ratingEl.textContent = `📺 ${show.network}`;
+    ratingEl.textContent = `Network: ${show.network}`;
   } else {
     ratingEl.textContent = '';
   }
@@ -325,7 +333,7 @@ function buildCard(show) {
 function showError(grid, message) {
   grid.innerHTML = `
     <div class="error-state">
-      <p>⚠️ Unable to load latest data.</p>
+      <p>Unable to load the latest data.</p>
       <p class="error-detail">${safe(message)}</p>
     </div>`;
 }
@@ -789,27 +797,27 @@ async function performSearch(query) {
 
     const tvPromise = auth
       ? fetch(buildTMDBUrl(auth, '/search/tv', `query=${encodeURIComponent(query)}`), { headers: auth.headers })
-          .then(r => (r.ok ? r.json() : { results: [] }))
-          .then(data =>
-            (data.results || []).slice(0, 5).map(r => ({
-              title: r.name,
-              image: r.poster_path ? `${API_ENDPOINTS.TMDB_IMAGE}${r.poster_path}` : null,
-              meta: `TV · ${r.first_air_date ? r.first_air_date.slice(0, 4) : 'Series'}${r.vote_average ? ` · ★ ${r.vote_average.toFixed(1)}` : ''}`,
-              url: `https://www.themoviedb.org/tv/${r.id}`,
-            }))
-          )
-          .catch(() => [])
+        .then(r => (r.ok ? r.json() : { results: [] }))
+        .then(data =>
+          (data.results || []).slice(0, 5).map(r => ({
+            title: r.name,
+            image: r.poster_path ? `${API_ENDPOINTS.TMDB_IMAGE}${r.poster_path}` : null,
+            meta: `TV · ${r.first_air_date ? r.first_air_date.slice(0, 4) : 'Series'}${r.vote_average ? ` · Rating ${r.vote_average.toFixed(1)}` : ''}`,
+            url: `https://www.themoviedb.org/tv/${r.id}`,
+          }))
+        )
+        .catch(() => [])
       : fetch(`${API_ENDPOINTS.TVMAZE_SEARCH}${encodeURIComponent(query)}`)
-          .then(r => (r.ok ? r.json() : []))
-          .then(data =>
-            (Array.isArray(data) ? data : []).slice(0, 5).map(r => ({
-              title: r.show?.name,
-              image: r.show?.image?.medium || null,
-              meta: `TV · ${r.show?.network?.name || r.show?.webChannel?.name || 'Prestige'}`,
-              url: r.show?.url || `https://www.tvmaze.com/shows/${r.show?.id}`,
-            }))
-          )
-          .catch(() => []);
+        .then(r => (r.ok ? r.json() : []))
+        .then(data =>
+          (Array.isArray(data) ? data : []).slice(0, 5).map(r => ({
+            title: r.show?.name,
+            image: r.show?.image?.medium || null,
+            meta: `TV · ${r.show?.network?.name || r.show?.webChannel?.name || 'Prestige'}`,
+            url: r.show?.url || `https://www.tvmaze.com/shows/${r.show?.id}`,
+          }))
+        )
+        .catch(() => []);
 
     const animePromise = fetch(API_ENDPOINTS.ANILIST_GRAPHQL, {
       method: 'POST',
@@ -837,7 +845,7 @@ async function performSearch(query) {
 
     const header = document.createElement('div');
     header.className = 'search-results__header';
-    header.textContent = `${combined.length} results found`;
+    header.textContent = `${combined.length} results`;
 
     const list = document.createDocumentFragment();
     list.appendChild(header);
@@ -999,15 +1007,10 @@ async function init() {
 // Theme Switcher (Obsidian / Cyber / Arcade)
 // ─────────────────────────────────────────
 const THEMES = ['obsidian', 'cyber', 'arcade'];
-const THEME_ICONS = {
-  obsidian: '🖤',
-  cyber: '⚡',
-  arcade: '🕹️',
-};
 const THEME_NAMES = {
-  obsidian: 'Obsidian Precision',
-  cyber: 'Cyber Luminescence',
-  arcade: 'Neo-Arcade',
+  obsidian: 'Obsidian',
+  cyber: 'Slate',
+  arcade: 'Arcade',
 };
 
 function setupThemeSwitcher() {
@@ -1018,8 +1021,9 @@ function setupThemeSwitcher() {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('user-theme', theme);
     if (themeBtn) {
-      themeBtn.innerHTML = `<span>${THEME_ICONS[theme] || '🖤'}</span>`;
-      themeBtn.setAttribute('title', `Theme: ${THEME_NAMES[theme] || theme} (Click to switch)`);
+      themeBtn.textContent = `Theme: ${THEME_NAMES[theme] || theme}`;
+      themeBtn.setAttribute('aria-label', `Change theme. Current theme: ${THEME_NAMES[theme] || theme}`);
+      themeBtn.setAttribute('title', `Current theme: ${THEME_NAMES[theme] || theme}`);
     }
   }
 

@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     
     <!-- SEO Meta Tags -->
-    <meta name="description" content="Never miss an episode again! Live countdown timers for your favorite TV shows and anime. Real-time updates from TVmaze and MyAnimeList APIs." />
+    <meta name="description" content="Episode countdowns for TV shows and anime, with current schedule data and updates every second." />
     <meta name="keywords" content="countdown, tv shows, anime, episodes, tracker, tvmaze, jikan, myanimelist" />
     <meta name="author" content="Anuraag Rao" />
     <meta name="theme-color" content="#0a0a12" />
@@ -15,23 +15,22 @@
     <!-- Open Graph Tags -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://countdown.anuraaggrao.com/" />
-    <meta property="og:title" content="EpiCountdown – Never Miss an Episode" />
-    <meta property="og:description" content="Live countdown timers for your favorite TV shows and anime episodes with real-time updates." />
+    <meta property="og:title" content="EpiCountdown – TV &amp; Anime Episode Timers" />
+    <meta property="og:description" content="Episode countdowns for TV shows and anime, with current schedule data and updates every second." />
     <meta property="og:image" content="https://countdown.anuraaggrao.com/og-image.png" />
     <meta property="og:site_name" content="EpiCountdown" />
     
     <!-- Twitter Card Tags -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://countdown.anuraaggrao.com/" />
-    <meta name="twitter:title" content="EpiCountdown – Never Miss an Episode" />
-    <meta name="twitter:description" content="Live countdown timers for your favorite TV shows and anime episodes." />
+    <meta name="twitter:title" content="EpiCountdown – TV &amp; Anime Episode Timers" />
+    <meta name="twitter:description" content="Episode countdowns for TV shows and anime, with current schedule data and updates every second." />
     <meta name="twitter:image" content="https://countdown.anuraaggrao.com/og-image.png" />
     
     <!-- Canonical URL -->
     <link rel="canonical" href="https://countdown.anuraaggrao.com/" />
     
     <!-- Favicon -->
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='75' font-size='90'%3E⏱%3C/text%3E%3C/svg%3E" />
     
     <!-- Styles & Fonts -->
     <link rel="stylesheet" href="styles.css" />
@@ -64,14 +63,13 @@
     <header class="nav">
       <div class="nav__inner">
         <a href="#" class="nav__logo">
-          <span class="logo-icon">⏱</span>
           <span class="logo-text">EpiCountdown</span>
         </a>
         <nav class="nav__links">
           <a href="#tv-section" class="nav__link">TV Shows</a>
           <a href="#anime-section" class="nav__link">Anime</a>
           <a href="https://anuraaggrao.com/" class="nav__link" title="Back to portfolio">Portfolio</a>
-          <button id="theme-btn" class="nav__theme-btn" aria-label="Toggle Theme" title="Switch Theme (Obsidian / Cyber / Arcade)">🖤</button>
+          <button id="theme-btn" class="nav__theme-btn" aria-label="Change theme" title="Change theme">Theme</button>
         </nav>
       </div>
     </header>
@@ -80,12 +78,11 @@
     <section class="hero">
       <div class="hero__bg-overlay"></div>
       <div class="hero__content">
-        <h1 class="hero__title">Never Miss an Episode Again</h1>
-        <p class="hero__subtitle">Live countdowns for your favourite TV shows &amp; anime — updated every second.</p>
+        <h1 class="hero__title">TV &amp; Anime Episode Countdown</h1>
+        <p class="hero__subtitle">Upcoming episode times, updated every second.</p>
 
         <form class="search-form" id="search-form" autocomplete="off">
           <div class="search-wrapper">
-            <span class="search-icon">🔍</span>
             <input
               type="search"
               id="search-input"
@@ -106,9 +103,8 @@
     <main class="main-content">
       <!-- TV Shows Section -->
       <section id="tv-section" class="content-section">
-        <div class="section-eyebrow">TELEVISION</div>
         <div class="section-header">
-          <h2 class="section-title"><span class="section-accent">📺</span> Popular &amp; Returning TV Shows</h2>
+          <h2 class="section-title">Popular &amp; Returning TV Shows</h2>
           <span class="section-badge" id="tv-count"></span>
         </div>
         <div id="tv-filters" class="filters-container">
@@ -127,9 +123,8 @@
 
       <!-- Anime Section -->
       <section id="anime-section" class="content-section">
-        <div class="section-eyebrow">ANIME</div>
         <div class="section-header">
-          <h2 class="section-title"><span class="section-accent">🎌</span> Top Releasing Anime</h2>
+          <h2 class="section-title">Top Releasing Anime</h2>
           <span class="section-badge" id="anime-count"></span>
         </div>
         <div id="anime-filters" class="filters-container">
@@ -153,7 +148,7 @@
         Data sourced from
         <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a>
         &amp;
-        <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>. Built with ❤️ using Vanilla JS.
+        <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>.
       </p>
       <p style="margin-top: 0.5rem; font-size: 0.75rem; opacity: 0.6;">Press <kbd>?</kbd> for keyboard shortcuts</p>
     </footer>
@@ -196,7 +191,7 @@
         <div class="card__body">
           <div style="display: flex; justify-content: space-between; align-items: start;">
             <h3 class="card__title" style="margin: 0; padding-right: 10px;"></h3>
-            <button class="card__favorite-btn" aria-label="Toggle favorite" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #555; transition: color 0.2s, transform 0.2s;">♥</button>
+            <button class="card__favorite-btn" aria-label="Add to favorites" aria-pressed="false">Favorite</button>
           </div>
           <p class="card__episode"></p>
           <div class="card__countdown" aria-live="polite">
